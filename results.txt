@@ -1,0 +1,80 @@
+﻿===== main.cpp =====
+自习室计费单 —— 第六章扩展项目
+编译标准：C++17
+
+[测试 1] 默认 Time 与 Time(8, 10)
+默认 Time：00:00 / 0 分钟
+Time(8, 10)：08:10 / 490 分钟
+
+[测试 2] 新建但尚未结束的记录
+isFinished：false
+durationMinutes：0
+feeYuan：0
+show：编号 303 | 姓名 Chen Ming | 标准座 | 10:00 - 使用中 | 0 分钟 | 0 元
+
+[测试 3] 标准座 55 分钟与安静座 91 分钟
+标准座 finish：true，durationMinutes = 55，feeYuan = 4
+安静座 finish：true，durationMinutes = 91，feeYuan = 12
+
+[测试 4] 标准座 30 分钟与 31 分钟
+30 分钟：durationMinutes = 30，feeYuan = 2
+31 分钟：durationMinutes = 31，feeYuan = 4
+
+[测试 5] 结束时间等于或早于开始时间，再改用合法时间
+等于开始时间：false；早于开始时间：false
+两次失败后：isFinished = false，durationMinutes = 0，feeYuan = 0
+改用合法结束时间 13:30：true，durationMinutes = 30，feeYuan = 2
+show：编号 404 | 姓名 测试 | 标准座 | 13:00 - 13:30 | 30 分钟 | 2 元
+
+[测试 6] 对已经结束的记录再次调用 finish
+首次 finish(14:30)：true，结束时长为 30 分钟，费用为 3 元
+首次结算后 show：编号 505 | 姓名 测试 | 安静座 | 14:00 - 14:30 | 30 分钟 | 3 元
+再次 finish(15:00)：false，结束时长为 30 分钟，费用为 3 元
+再次调用后 show：编号 505 | 姓名 测试 | 安静座 | 14:00 - 14:30 | 30 分钟 | 3 元
+
+[测试 7] 在数组中查找首元素、尾元素和不存在的编号
+101：返回 &records[0]（匹配）
+303：返回 &records[2]（匹配）
+999：返回 nullptr
+
+[测试 8] 通过 101 号记录的指针完成结算
+p == &records[0]：true
+p->finish(09:05)：true
+records[0].isFinished：true
+records[1].isFinished：false，records[2].isFinished：false
+records[0]：编号 101 | 姓名 张同学 | 标准座 | 08:10 - 09:05 | 55 分钟 | 4 元
+其余记录保持未结束，只有 records[0] 被指针结算修改。
+
+[测试 9] 显示全部记录并统计；n 为 0 的边界
+全部记录：
+编号 101 | 姓名 张同学 | 标准座 | 08:10 - 09:05 | 55 分钟 | 4 元
+编号 202 | 姓名 李同学 | 安静座 | 09:00 - 10:31 | 91 分钟 | 12 元
+编号 303 | 姓名 Chen Ming | 标准座 | 10:00 - 使用中 | 0 分钟 | 0 元
+已结束数量：2
+总费用：16 元
+汇总应为：已结束 2 条，使用中 1 条，总费用 16 元。
+n = 0：countFinished = 0，totalFee = 0 元
+
+[测试 10] 复制未结束的 101 号记录，再分别结算
+backup.finish(08:40)：true
+原记录 records[0]：durationMinutes = 55，feeYuan = 4 元
+副本 backup：durationMinutes = 30，feeYuan = 2 元
+原数组汇总仍为：已结束 2 条，总费用 16 元；backup 不加入原数组汇总。
+原记录 show：编号 101 | 姓名 张同学 | 标准座 | 08:10 - 09:05 | 55 分钟 | 4 元
+backup show：编号 101 | 姓名 张同学 | 标准座 | 08:10 - 08:40 | 30 分钟 | 2 元
+
+[测试 11] 姓名为 Chen Ming，读取并显示
+getName()：[Chen Ming]
+姓名长度：9（空格计入，未被删除或截断）
+show：编号 303 | 姓名 Chen Ming | 标准座 | 10:00 - 使用中 | 0 分钟 | 0 元
+
+全部 11 项测试执行完毕，汇总为：已结束 2 条，使用中 1 条，总费用 16 元。
+
+===== extension_seats.cpp =====
+自习室计费单 —— 第六章拓展 B（二维座位数组）
+座位图（0 = 空闲，1 = 占用）
+        列1  列2  列3
+行1       1    0    1   
+行2       0    1    0   
+空闲座位数：3
+占用座位数：3
